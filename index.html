@@ -262,7 +262,7 @@ body:not(.full) .adv{display:none!important}
     <hr>
     <div class="cap">Data sources</div>
     <div class="line dim"><span>Rate card (dealer fees, defaults)</span><span class="v">Sungage Prepaid TPO, TX · Nov 30, 2026</span></div>
-    <div class="line dim"><span>Approved equipment list</span><span class="v">PE AVL Policy v3.0 (eff. Apr 24, 2026) · 85 items</span></div>
+    <div class="line dim"><span>Approved equipment list</span><span class="v">PE AVL Policy v3.0 (eff. Apr 24, 2026) · 56 items shown</span></div>
     <div class="line dim"><span>Energy Community counties</span><span class="v">IRS Notice 2026-39 (eff. Jun 10, 2026)</span></div>
     <div class="line dim"><span>Coal-closure tracts</span><span class="v">DOE/NETL 2024 layer, 128 TX tracts</span></div>
     <hr>
@@ -272,7 +272,7 @@ body:not(.full) .adv{display:none!important}
     • Equipment percentages follow AVL Policy v3.0. One conflict: the portal's live Domestic Content check uses 59.5% for SolarEdge Nexis UNX-BLCK-5K-A-02; the policy says 5.5% (used here).<br>
     • FEOC MAC% limits aren't checked here, only Domestic Content.<br>
     • Insurance is fixed to Option 2 (no risk adjustment). Monthly payments are modeled; Sungage sets final terms.<br>
-    • Equipment list here shows every PE-approved item; the rep version is limited to Qcells panels, Enphase/SolarEdge Nexis inverters and the Powerwall 3 integrated inverter (no Tesla 1538000 standalone), SnapNrack Ultra Rail, Tesla/SolarEdge Nexis batteries.</div>
+    • Equipment list here shows every PE-approved item except Lunar and Generac equipment and SolarEdge HomeHub batteries/inverters; the rep version is limited to Qcells panels, Enphase/SolarEdge Nexis inverters and the Powerwall 3 integrated inverter (no Tesla 1538000 standalone), SnapNrack Ultra Rail, Tesla/SolarEdge Nexis batteries.</div>
   </div>
   <p class="foot">Payments are estimates; Sungage sets final terms at approval. Rates: Sungage Prepaid TPO rate card (Texas, Nov 2026). Energy Community: IRS Notice 2026-39 and DOE/NETL coal-closure tracts, matched by ZIP. Equipment percentages: PE approved vendor list (Nov 2026).</p>
 </main>
@@ -376,7 +376,9 @@ function evaluateEC(){
 // Rep version: Fastrac's equipment only (by manufacturer / product family)
 const ALLOWED = {m:a=>a[8]==="Qcells", c:a=>a[8]==="Qcells", b:a=>a[8]==="Tesla"||(a[8]==="SolarEdge"&&/^Nexis/.test(a[1])), i:a=>a[8]==="Enphase"||(a[8]==="Tesla"&&!/1538000/.test(a[1]))||(a[8]==="SolarEdge"&&/^Nexis/.test(a[1])), r:a=>a[8]==="SnapNrack"&&/Ultra Rail/.test(a[1])};
 const DEFAULT_MODULE = "Q.PEAK DUO BLK ML G10.C+";
-const AVL_ITEMS = AVL.filter(a=>!REP || !ALLOWED[a[0]] || ALLOWED[a[0]](a)).map((a,i)=>({id:String(i),cat:a[0],label:a[1],moduleRef:a[2]||"1",inverterRef:a[3],dc:{dc1_string:a[4],dc1_mlpe:a[5],dc2_string:a[6],dc2_mlpe:a[7]},mfr:a[8],note:a[9]||""}));
+// Removed in both versions: all Lunar and Generac equipment, and SolarEdge HomeHub (batteries and inverters)
+const EXCLUDED = a => (a[0]==="b"||a[0]==="i") && (a[8]==="Lunar" || a[8]==="Generac" || (a[8]==="SolarEdge" && /^HomeHub/.test(a[1])));
+const AVL_ITEMS = AVL.filter(a=>!EXCLUDED(a) && (!REP || !ALLOWED[a[0]] || ALLOWED[a[0]](a))).map((a,i)=>({id:String(i),cat:a[0],label:a[1],moduleRef:a[2]||"1",inverterRef:a[3],dc:{dc1_string:a[4],dc1_mlpe:a[5],dc2_string:a[6],dc2_mlpe:a[7]},mfr:a[8],note:a[9]||""}));
 function equipOptions(items){
   const groups={}; items.forEach(x=>(groups[x.mfr]=groups[x.mfr]||[]).push(x));
   const names=Object.keys(groups).sort();
